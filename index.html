@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Симулятор аптеки</title>
 <meta name="description" content="Симулятор аптеки: обслуживайте покупателей, проверяйте рецепты, наймите команду и откройте вторую аптеку.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Yeseva+One&display=swap">
@@ -11,7 +11,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html,body{height:100%}
+html,body{height:100%;height:100dvh}
 body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-family:"Yeseva One",Georgia,serif;font-weight:400;line-height:1.08;margin:0}
 p{margin:0}
@@ -76,6 +76,8 @@ button{border:0;cursor:pointer;touch-action:manipulation}
 <input id="pname" maxlength="16" value="Ромашка"></label>
 <label class="sw" for="calm"><input type="checkbox" id="calm"><span>Спокойный режим: очередь никуда не торопится</span></label>
 <div class="two"><button class="btn" id="play" type="submit">Открыть аптеку</button><button class="btn alt" id="fresh" type="button" hidden>Новая игра</button></div>
+<button class="lnk" id="mv" type="button">Перенести прогресс</button>
+<p style="font-size:13px;opacity:.8;text-align:center">Новая версия, 22 декабря</p>
 <p id="nosave" style="font-size:14px" hidden>Здесь браузер не даёт сохранять игру. Откройте файл в Chrome, Safari или на компьютере, чтобы прогресс не пропал.</p>
 </form>
 </section>
@@ -126,6 +128,15 @@ button{border:0;cursor:pointer;touch-action:manipulation}
 #box .bad{background:#ffdcd4;outline:3px solid #e2412b;outline-offset:3px;border-color:transparent;padding-left:4px}.er{color:#c22f1b}.why{background:#ffdcd4;padding:10px 12px;border-radius:6px}.act b{white-space:nowrap}
 @media(max-width:859px){#game.tk{grid-template-rows:auto minmax(196px,32%) auto minmax(0,1fr)}.tk #cust{width:128px;margin-left:-64px}}
 @media(min-width:860px){#game{grid-template:auto minmax(0,1fr) auto/minmax(0,1.15fr) minmax(0,1fr)}#hud{grid-column:1/3}#scene{grid-row:2/4}#acts{grid-row:3}#shelfw{grid-row:2}#talk,#boss{grid-row:2/4;padding:28px 24px}#cust{width:260px;margin-left:-130px}.q{width:130px}.q.c{width:104px}#bubble{font-size:18px;top:24px}}
+/* вырез и полоска внизу экрана */
+#hud{padding-top:calc(8px + env(safe-area-inset-top,0px))!important}
+#evs>div{padding-top:calc(20px + env(safe-area-inset-top,0px))!important}
+#ebar{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
+#shelfw,#talk,#boss{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))!important}
+#tform{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))!important}
+#veil{padding-top:calc(16px + env(safe-area-inset-top,0px))!important;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}
+#game,#eve{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+html{background:#5f2419}body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="hclip"><path transform="translate(0 0)" d="M10 17C2 11 1 8 1 5.500A4.500 4.500 0 0 1 10 4a4.500 4.500 0 0 1 9 1.500c0 2.500-1 5.500-9 11.500z"/><path transform="translate(20 0)" d="M10 17C2 11 1 8 1 5.500A4.500 4.500 0 0 1 10 4a4.500 4.500 0 0 1 9 1.500c0 2.500-1 5.500-9 11.500z"/><path transform="translate(40 0)" d="M10 17C2 11 1 8 1 5.500A4.500 4.500 0 0 1 10 4a4.500 4.500 0 0 1 9 1.500c0 2.500-1 5.500-9 11.500z"/><path transform="translate(60 0)" d="M10 17C2 11 1 8 1 5.500A4.500 4.500 0 0 1 10 4a4.500 4.500 0 0 1 9 1.500c0 2.500-1 5.500-9 11.500z"/><path transform="translate(80 0)" d="M10 17C2 11 1 8 1 5.500A4.500 4.500 0 0 1 10 4a4.500 4.500 0 0 1 9 1.500c0 2.500-1 5.500-9 11.500z"/></clipPath></svg>
 <main id="game" hidden>
@@ -182,11 +193,12 @@ mark{background:var(--sun);color:#2a1410;border-radius:6px;padding:1px 7px;font-
 .lad{background:var(--card);border-radius:12px;padding:10px 14px 14px;display:grid;gap:7px}.lad div{display:flex;justify-content:space-between;gap:10px;font-size:15px}.lad span{color:var(--soft);white-space:nowrap}.lad .ok span{color:var(--ok);font-weight:700}.lad i,.tk2{position:relative}.lad i{display:block;height:10px;border-radius:5px;background:var(--line);overflow:hidden}.lad i b{display:block;height:100%;background:#36b98f}.lad i::before,.lad i::after,#goal .tk2::before,#goal .tk2::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;background:var(--ink);opacity:.55}.lad i::after,#goal .tk2::after{left:70%}
 .srt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.inv{background:#fff;color:#2a1410;padding:12px;border-top:7px solid #7a86c8;display:flex;flex-direction:column;gap:5px;font-size:15px;line-height:1.25}.inv small{font-size:13px;color:#6b5650}.inv>b{font-size:18px;overflow-wrap:anywhere}
 .bx{background:linear-gradient(90deg,transparent 44%,#e0bd86 44% 56%,transparent 56%),#c99a62;border-radius:6px;padding:12px 8px;display:grid;place-items:center;box-shadow:inset 0 -8px 0 rgba(90,50,10,.22)}.bx>div{background:#fff;color:#2a1410;border-radius:4px;padding:8px 8px 9px;width:100%;text-align:center;font-size:15px;line-height:1.25}.bx svg{width:46px;height:52px}.bx>div>b{display:block;font-size:18px;overflow-wrap:anywhere}.bx span{display:block}
-.lnk{background:none;color:#fff;text-decoration:underline;min-height:44px;font-size:15px}.ms{background:rgba(0,0,0,.25);border-radius:10px;padding:10px 12px;font-size:16px!important}#talk .bh span{white-space:nowrap}
+#mvt{width:100%;font-size:16px;border:2px solid var(--line);border-radius:10px;padding:10px;background:transparent;color:inherit;resize:none}.lnk{background:none;color:#fff;text-decoration:underline;min-height:44px;font-size:15px}.ms{background:rgba(0,0,0,.25);border-radius:10px;padding:10px 12px;font-size:16px!important}#talk .bh span{white-space:nowrap}
 #hint{position:absolute;z-index:6;left:12px;right:12px;bottom:5px;margin:auto;width:fit-content;max-width:94%;background:var(--sun);color:#2a1410;border-radius:10px;padding:6px 14px;font-size:15px;font-weight:700;line-height:1.2;text-align:center}
 .hi{outline:4px solid var(--sun);outline-offset:2px;animation:hi 1s ease-in-out infinite alternate}@keyframes hi{to{outline-offset:6px}}
 .pn{display:block;font-size:15px;opacity:.85;margin-top:4px}
 .clue{display:block;width:100%;border-radius:8px}.cw1{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:start;font-size:15px}.cw1 p{line-height:1.3}
+#warn{display:flex;gap:12px;align-items:center;justify-content:space-between;background:#ffdcd4;color:#2a1410;border-radius:14px;padding:12px 14px}#warn small{display:block;font-size:14px}#warn .btn{flex:none;padding:8px 14px}
 #tz{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--card);border-radius:14px;padding:12px 16px}#tz small{display:block;font-size:14px;color:var(--soft)}#tz .btn{background:var(--line);padding:8px 14px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
 .pt{background:var(--card);border-radius:12px;padding:8px 14px;font-variant-numeric:tabular-nums}.pt div{display:grid;grid-template-columns:minmax(0,1fr) 52px 52px;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}.pt div:last-child{border:0}.pt b{text-align:right;font-weight:500}.pt div:first-child{color:var(--soft);font-size:14px}.pt .lo{color:var(--ok);font-weight:700}
 #map{display:block;width:100%;max-width:560px;margin:auto}#map [data-loc]{cursor:pointer}#map [data-loc]:focus-visible{outline:none}#map [data-loc]:focus-visible>circle:first-child{stroke:#2a1410;stroke-width:3}
@@ -217,7 +229,7 @@ mark{background:var(--sun);color:#2a1410;border-radius:6px;padding:1px 7px;font-
 </style>
 <section id="eve" hidden><div id="evs"><div>
 <h2 id="eh"></h2><div id="tabs" role="tablist"><button role="tab" data-t="sum">Итоги</button><button role="tab" data-t="stock">Склад</button><button role="tab" data-t="team">Команда</button><button role="tab" data-t="log">Журнал</button><button role="tab" data-t="cash">Деньги</button><button role="tab" data-t="cl">Клиенты</button><button role="tab" data-t="up">Развитие</button></div>
-<div id="sum"><details id="rep"></details><div id="news"></div><div id="dues"></div><div id="goal"></div>
+<div id="sum"><details id="rep"></details><div id="warn" hidden></div><div id="news"></div><div id="dues"></div><div id="goal"></div>
 <div id="tz"></div>
 <div id="nightc"><div><b>Ночная смена</b><small>Шесть странных гостей, цены вдвое выше</small></div><button class="btn" id="nightb">Открыть ночью</button></div>
 <button class="btn alt" id="cardb">Карточка для друзей</button></div>
@@ -227,6 +239,12 @@ mark{background:var(--sun);color:#2a1410;border-radius:6px;padding:1px 7px;font-
 
 <script>
 {
+/* Старые браузеры не понимают light-dark(): тогда выбираем цвет сами */
+const LDok=!/[?&]old\b/.test(location.search)&&!!self.CSS?.supports?.('color','light-dark(#000,#fff)'),
+isDark=()=>{const t=document.documentElement.dataset.theme;return t?t=='dark':matchMedia('(prefers-color-scheme:dark)').matches},
+LD=(t,d=isDark())=>LDok?t:t.replace(/light-dark\(([^(),]+),([^()]+)\)/g,d?'$2':'$1');
+if(!LDok){const src=[...document.querySelectorAll('style')].map(e=>[e,e.textContent]),st=[...document.querySelectorAll('[style*="light-dark"]')].map(e=>[e,e.getAttribute('style')]);
+const go=()=>{for(const[e,t]of src)e.textContent=LD(t);for(const[e,t]of st)e.setAttribute('style',LD(t))};go();matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change',()=>{go();self.repaint?.()})}
 const $=i=>document.getElementById(i),R=Math.random,pick=a=>a[R()*a.length|0],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rub=n=>(n<0?'−':'')+Math.abs(Math.round(n)).toLocaleString('ru-RU')+' ₽';
 const short=n=>n>=1e6?(n/1e6).toFixed(2).replace('.',',')+' млн ₽':rub(n);
@@ -427,7 +445,7 @@ hearts=v=>`<svg class="ht" viewBox="0 0 100 18" role="img" aria-label="Лоял�
 const mark=()=>{S.ck='';S.ck=JSON.stringify(S)};
 
 /* ---------- Звук ---------- */
-let ac;const tone=(f,w=0,l=.12,t='sine',v=.12)=>{if(S?.mute)return;try{ac??=new(window.AudioContext||webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+w;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,a);g.gain.exponentialRampToValueAtTime(.001,a+l);o.connect(g).connect(ac.destination);o.start(a);o.stop(a+l)}catch{}};
+let ac;const tone=(f,w=0,l=.12,t='sine',v=.12)=>{if(S?.mute)return;try{ac??=new(window.AudioContext||webkitAudioContext)();if(ac.state!='running')ac.resume?.();const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+w;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,a);g.gain.exponentialRampToValueAtTime(.001,a+l);o.connect(g).connect(ac.destination);o.start(a);o.stop(a+l)}catch{}};
 const snd={bell(){tone(1320,0,.3);tone(1760,.09,.4)},tap(){tone(520,0,.06,'triangle')},ok(){tone(660);tone(880,.09);tone(1180,.18,.2)},bad(){tone(200,0,.22,'square',.06);tone(150,.14,.28,'square',.06)},cash(){tone(990,0,.08,'triangle');tone(1480,.08,.2,'triangle')},knock(){tone(130,0,.12,'triangle',.3);tone(130,.18,.12,'triangle',.3);tone(110,.36,.2,'triangle',.3)}};
 
 /* ---------- Окно ---------- */
@@ -621,7 +639,7 @@ away=x=>x.off==S.day||x.st>=S.day,lockP=p=>p=='rx'&&!S.f.ph?1:p=='raz'&&!S.f.raz
 const ranks=()=>{const m=monthR();if(!S.f.ph&&(m>=PH||S.f.mil)){S.f.ph=1;recruit();notes.push(['Теперь к вам идут специалисты','Выручка за месяц дошла до '+rub(PH)+', и об аптеке заговорили в медицинском колледже. Можно нанимать фармацевтов и провизоров или отправить на учёбу своих помощников. Фармацевт ошибается вдвое реже и может занять пост «Рецепты». Провизор ещё и сам исправляет чужие ошибки и готовит микстуры.'])}
 if(!S.f.raz&&(m>=RAZ||S.f.mil)){S.f.raz=1;notes.push(['Открылся разбор товара',rub(RAZ)+' за месяц! Поставок столько, что одному не уследить. Назначьте кого-нибудь на пост «Разбор»: человек сверит каждую коробку с накладной, вернёт брак, проследит за сроками и распродаст то, что скоро испортится. Лучше всего подойдёт внимательный.'])}};
 /* сколько брака заметит команда, если поставку разбираете не вы */
-const sharp=()=>{const r=at(0,'raz')[0],k=at(0,'skl')[0];return r?.74+r.acc*.05:k?.3+k.acc*.1:.35};
+const sharp=()=>{const r=at(0,'raz')[0],k=at(0,'skl')[0];return r?.74+r.acc*.05:k?.45+k.acc*.09:.55};
 
 /* ---------- Разборка поставки ---------- */
 const WR={kash:['Кашлецим','Кашлевин'],nos:['Носодым','Носодыр'],zhar:['Жаропар','Жаровпад'],gorl:['Горлица','Горлянка'],gol:['Голованов','Головонал'],zaj:['Зажувайка','Забивайка'],tih:['Тихогруз','Тихогруст'],ziv:['Животан','Живодон'],kid:['Жаропудик','Жаропадок'],m25:['Микробой 500','Микробой 260'],m50:['Микробой 250','Макробой 500'],apc:['Апчхистон','Апчхистол'],sin:['Синяков','Синикофф'],spr:['Горноспрей','Горлоспрэй'],son:['Соннетта','Сонелла'],yas:['Красноглаз','Ясноглав'],ser:['Сердцелюб','Сердцедин'],dav:['Давлетун','Дивлетон'],vit:['Бодряшки','Бодрушка']};
@@ -634,10 +652,10 @@ const D0=mix(B.filter(b=>b.bad));D0.slice(3).forEach(b=>b.bad='');
 for(const b of B){if(b.bad=='name')b.nm=WR[b.p][hard?1:0];if(b.bad=='date'){const k=[3,4,5,7,10,31];b.be=b.e-(hard?pick(k):pick(k.slice(2)))}}
 return B};
 /* нашли брак — курьер меняет коробку, поставщик возвращает треть цены; хорошую вернули зря — товара нет */
-const settle=(b,ok)=>{if(!ok){const m=b.bad?Math.round(b.c*.3):b.c;S.money+=m;D.T.buy-=m;if(b.bad){D.T.srt++;D.back=(D.back||0)+m;S.st.sort++;put(b.p,b.n,b.e)}return}
-put(b.p,b.n,b.be);if(b.bad=='name')S.log.push({k:'fake',d:S.day,p:b.p,who:b.nm,doc:'',till:0,no:0,bad:'',fx:0,e:-1})};
+const settle=(b,ok,who)=>{if(!ok){const m=b.bad?Math.round(b.c*.3):b.c;S.money+=m;D.T.buy-=m;if(b.bad){D.T.srt++;D.back=(D.back||0)+m;S.st.sort++;put(b.p,b.n,b.e)}return}
+put(b.p,b.n,b.be);if(b.bad=='name')S.log.push({k:'fake',d:S.day,p:b.p,who:b.nm,doc:'',till:b.n,no:who?1:0,bad:'',fx:0,e:-1})};
 /* разбирает команда: вернёт заметки, если что-то нашла */
-const autoSort=()=>{const s=sharp();let n=0;for(const b of S.box){const ok=!(b.bad&&R()<s);if(!ok)n++;settle(b,ok)}S.box=[];return n};
+const autoSort=()=>{const s=sharp();let n=0;for(const b of S.box){const ok=!(b.bad&&R()<s);if(!ok)n++;settle(b,ok,1)}S.box=[];return n};
 let Z=null;
 const sortEv=()=>({id:'',sort:1,soft:1,w:COUR,n:'Поставка'});
 const bd=(d,num)=>{const t=new Date(2027,2,d);return num?String(t.getDate()).padStart(2,'0')+'.'+String(t.getMonth()+1).padStart(2,'0'):date(d)};
@@ -650,7 +668,7 @@ const why=b=>b.bad=='name'?`на коробке «${esc(b.nm)}», а заказ�
 const sortDo=a=>{const one=ok=>{const b=S.box[Z.i++];settle(b,ok);if(ok==!b.bad)Z.ok++;else Z.miss.push(b.bad?`Пропустили: ${why(b)}.`:`Зря вернули «${by[b.p].n}»: коробка была в порядке, а полка теперь пустая.`)};
 if(a=='all')while(Z.i<Z.n)one(true);else{one(a=='ok');snd.tap()}
 if(Z.i<Z.n){sortDraw();return hud()}
-const g=D.T.srt,clean1=!Z.miss.length,z=Z;S.f.srt=1;S.box=[];Z=null;D.cur.said=1;(clean1?snd.ok:snd.bad)();$('talk').innerHTML=`<h2>${clean1?(g?'Мимо вас ничего не проскочит':'Всё сошлось'):'Не всё заметили'}</h2><p>${clean1?(g?`Бракованных коробок: ${g}. Курьер привёз замену, а поставщик извинился и вернул ${rub(D.back)}.`:'Коробки в порядке, товар на полках.'):''}</p>${z.miss.map(t=>`<p class="ms">${t}</p>`).join('')}${z.miss.some(t=>/^Пропустили: на/.test(t))?'<p>Товар с чужим названием уже на полке. На проверке за него оштрафуют.</p>':''}<button class="btn" data-o="next">Открывать аптеку</button>`;show(clean1?'happy':'ok');tray();hud()};
+const g=D.T.srt,clean1=!Z.miss.length,z=Z;S.f.srt=1;S.box=[];Z=null;D.cur.said=1;(clean1?snd.ok:snd.bad)();$('talk').innerHTML=`<h2>${clean1?(g?'Мимо вас ничего не проскочит':'Всё сошлось'):'Не всё заметили'}</h2><p>${clean1?(g?`Бракованных коробок: ${g}. Курьер привёз замену, а поставщик извинился и вернул ${rub(D.back)}.`:'Коробки в порядке, товар на полках.'):''}</p>${z.miss.map(t=>`<p class="ms">${t}</p>`).join('')}${z.miss.some(t=>/^Пропустили: на/.test(t))?'<p>Товар с чужим названием уже на полке. На проверке за него оштрафуют. Вечером его можно снять с полки в «Журнале».</p>':''}<button class="btn" data-o="next">Открывать аптеку</button>`;show(clean1?'happy':'ok');tray();hud()};
 
 const recruit=()=>{const o=CREW.map((_,i)=>i).filter(i=>!S.staff.some(x=>x.i==i)).sort(()=>R()-.5);if(o.includes(0)&&!S.f.lena)o.sort((a,b)=>!b-!a);S.cand=o.slice(0,3);S.cq=S.cand.map((c,i)=>S.f.ph?(i==0?1+(R()<.4?1:0):R()<.5?1:0):0)};
 const fillTo=(to,list,keep=0)=>{const lim=Math.min(cap(),to),hot=NEWS[S.news].s,q=p=>fresh(p.id)+(S.ord[p.id]||0);for(let g=1;g;){g=0;for(const p of list.filter(p=>!(p.rx&&banned())&&!(p.hard&&q(p)>0&&to<9)).sort((a,b)=>hot.includes(b.s)-hot.includes(a.s)||q(a)-q(b)))if(q(p)<lim&&all(p.id)+(S.ord[p.id]||0)<cap()&&free()-keep>=buyP(p)){S.ord[p.id]=(S.ord[p.id]||0)+1;g=1}}};
@@ -711,7 +729,7 @@ const labDraw=()=>{let y=162;const g=$('bl');if(!g)return;g.innerHTML=L.lay.map(
 if(S.up.scale)for(const b of $('talk').querySelectorAll('[data-t]'))b.textContent=' · налито '+Math.round(L.v[b.dataset.t]||0)};
 const lab=()=>{if(!L||L.c!==D.cur){const ids=mix(Object.keys(ING)).slice(0,4),need=ids.slice(0,3).map(i=>[i,10+(R()*(S.day>12?6:5)|0)*5]);L={c:D.cur,ids:mix(ids),need,v:{},lay:[]}}
 $('talk').innerHTML=`<h2>${D.cur.story.n}</h2><p>Держите палец на бутылочке, чтобы лить.</p><div class="lab">${beaker()}<ul>${L.need.map(([i,m])=>`<li><i style="background:${ING[i][1]}"></i><span>${ING[i][0]}<br><b>${m} мл</b><small data-t="${i}"></small></span></li>`).join('')}</ul></div><div class="ings">${L.ids.map(i=>`<button data-i="${i}"><i style="background:${ING[i][1]}"></i>${ING[i][0]}</button>`).join('')}</div><div class="two"><button class="btn alt" data-lab="out">Вылить, −60 ₽</button><button class="btn" data-lab="ok">Взболтать и отдать</button></div>`;$('talk').scrollTop=0;labDraw()};
-const pourStep=t=>{if(!pour||!L)return;const dt=cl((t-pt)/1000,0,.05);pt=t;if(poured()<108){const a=26*dt;L.v[pour]=(L.v[pour]||0)+a;const l=L.lay.at(-1);l&&l[0]==pour?l[1]+=a:L.lay.push([pour,a]);labDraw()}requestAnimationFrame(pourStep)};
+const pourStep=t=>{if(!pour||!L)return;const dt=cl((t-pt)/1000,0,.05);pt=t;if(poured()<108){const a=26*dt;L.v[pour]=(L.v[pour]||0)+a;const l=L.lay.slice(-1)[0];l&&l[0]==pour?l[1]+=a:L.lay.push([pour,a]);labDraw()}requestAnimationFrame(pourStep)};
 const pourOn=i=>{if(pour||!L)return;pour=i;pt=performance.now();requestAnimationFrame(pourStep)},pourOff=()=>{pour=''};
 $('talk').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-i]');if(b){e.preventDefault();pourOn(b.dataset.i)}});
 $('talk').addEventListener('contextmenu',e=>{if(e.target.closest('[data-i]'))e.preventDefault()});
@@ -750,8 +768,8 @@ const WALL=[['Мята','#93d3c0','#1d564e','#7cc3ae','#17463f',0],['Перси�
 const WOOD=[['Вишня','#7d3527','#43201a','#5f2419','#2f1511',0],['Орех','#6b4a2f','#3a281a','#51361f','#291b10',1200],['Синий шкаф','#2f4a78','#1c2c4a','#223861','#131f37',1200],['Графит','#3d4248','#24282c','#2b2f34','#17191c',1200]];
 const HAT=[['Без наряда','',0],['Бабочка','<path d="M59 80l-15-8v16zM59 80l15-8v16z" fill="#b8324a"/><circle cx="59" cy="80" r="4" fill="#7a1f33"/>',500],['Ночной колпак','<path d="M34 22C40 0 74-4 92 10l8 14-10-2C82 12 78 14 82 24z" fill="#3f8fd0"/><rect x="30" y="19" width="56" height="9" rx="4.500" fill="#fff"/><circle cx="99" cy="25" r="6" fill="#fff"/>',700],['Цилиндр','<rect x="42" y="-8" width="34" height="30" rx="3" fill="#2b2f34"/><rect x="30" y="18" width="58" height="7" rx="3.500" fill="#2b2f34"/><rect x="42" y="11" width="34" height="6" fill="#e2412b"/>',900],['Очки','<g fill="#8bb8e0" fill-opacity=".5" stroke="#2a1410" stroke-width="3"><circle cx="49" cy="46" r="9"/><circle cx="69" cy="46" r="9"/><path d="M58 45h2" /></g>',600],['Халат','<path d="M30 112c-2-20 4-36 14-42l15 14 15-14c12 8 18 24 16 42z" fill="#f4f8f8"/><path d="M59 84v28" stroke="#9db8bb" stroke-width="3"/><path d="M74 92h8M78 88v8" stroke="#e2412b" stroke-width="3"/>',1100]];
 const ITEM={gar:['Гирлянда',800],clk:['Часы с кукушкой',700],zoe:['Портрет тёти Зои',600],fish:['Аквариум',1500]};
-const css=(k,l,d)=>document.documentElement.style.setProperty(k,`light-dark(${l},${d})`);
-const paint=()=>{const w=WALL[S?.dec?.wall||0],o=WOOD[S?.dec?.wood||0];css('--wall',w[1],w[2]);css('--wall2',w[3],w[4]);css('--wood',o[1],o[2]);css('--wood2',o[3],o[4]);const c=cat+(HAT[S?.dec?.hat||0][1]);$('pet').innerHTML=c;$('tcat').innerHTML=c};
+const css=(k,l,d)=>{const e=document.documentElement.style;e.setProperty(k,LD(`light-dark(${l},${d})`));if(!LDok)$('scene').style.setProperty(k,$('scene').classList.contains('night')?d:'')};
+const paint=()=>{const w=WALL[S?.dec?.wall||0],o=WOOD[S?.dec?.wood||0];css('--wall',w[1],w[2]);css('--wall2',w[3],w[4]);css('--wood',o[1],o[2]);css('--wood2',o[3],o[4]);const c=cat+(HAT[S?.dec?.hat||0][1]);$('pet').innerHTML=c;$('tcat').innerHTML=c};if(!LDok)self.repaint=()=>{paint();if(D)drawBg()};
 const items=()=>{const b=S.bt;return(b.gar?`<path d="M-20 6q35 30 70 6t70 6 70 0 70 0 70 0 70 0 70 0" fill="none" stroke="#5a4a40" stroke-width="2"/>${Array.from({length:15},(_,i)=>`<circle cx="${4+i*28}" cy="${15+(i%2?6:0)}" r="5" fill="${['#ffd35c','#e2412b','#fff','#3f8fd0'][i%4]}"/>`).join('')}`:'')+(b.clk?'<g transform="translate(132 58)"><path d="M-15-4L0-18 15-4v26h-30z" fill="#6b4a2f"/><circle cy="8" r="10" fill="#fff"/><path d="M0 8V1M0 8l5 3" stroke="#2a1410" stroke-width="2"/><path d="M-5 22v14M5 22v20" stroke="#ffd35c" stroke-width="2"/></g>':'')+(b.zoe?'<g transform="translate(92 182)"><rect width="34" height="42" rx="3" fill="#ffd35c"/><rect x="4" y="4" width="26" height="34" fill="#5b8fb0"/><circle cx="17" cy="13" r="9" fill="#cfd3da"/><circle cx="17" cy="18" r="7.500" fill="#f2c9a5"/><path d="M5 38c1-12 23-12 24 0z" fill="#e2412b"/><path d="M14 20q3 3 6 0" stroke="#7a1f1a" stroke-width="1.500" fill="none"/></g>':'')+(b.fish?'<g transform="translate(262 206)"><rect width="66" height="46" rx="5" fill="#4a90d9" opacity=".75"/><path d="M0 38h66v3a5 5 0 0 1-5 5H5a5 5 0 0 1-5-5z" fill="#e8c98a"/><path d="M14 40q-4-10 0-18M20 40q4-8 0-14" stroke="#2f8f5d" stroke-width="3" fill="none"/><path d="M36 18c6-6 14-4 17 0-3 4-11 6-17 0zM36 18l-7-5v10z" fill="#ff8a3c"/><path d="M50 32c-4-4-10-3-12 0 2 3 8 4 12 0zM50 32l5-4v8z" fill="#ffd35c"/></g>':'')};
 
 /* ---------- Управление днём ---------- */
@@ -798,7 +816,7 @@ h.push(...S.cand.map(i=>{const x={i,...CREW[i],q:S.cq[S.cand.indexOf(i)]||0};ret
 const netPane=h=>{const m=monthR();if(S.day>8)netPane2(h);if(S.day>8)h.push('<h3>Ваши залы</h3>');S.br.forEach((b,i)=>{const n=LVL[b.lvl+1],c=n&&n.c*(i?1.6:1);h.push(`<div class="r" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(brN(i))}</b><small>${LVL[b.lvl].n}: мест для команды ${LVL[b.lvl].m}, поток до ${Math.round(flow(i))} человек в день</small>${n?`<small>Дальше: ${n.n.toLowerCase()}, мест ${n.m}, поток до ${Math.round(flow(i)/LVL[b.lvl].d*n.d)}. Аренда вырастет</small>`:''}</div>${n?`<button class="btn" data-lv="${i}" ${free()<c?'disabled':''}>${rub(c)}</button>`:'<b style="color:var(--ok)">Максимум</b>'}</div>`)});
 if(S.br.length<2){h.push('<h3>Вторая аптека</h3>');if(!S.f.mil)h.push(`<div class="emp">Откроется, когда выручка за 30 дней дойдёт до миллиона. Сейчас ${rub(m)}. Расширяйте зал и нанимайте людей.</div>`);else h.push(`<p>Миллион за месяц есть! Выберите место. Ремонт и первая поставка стоят ${rub(OPEN)}.</p>`,...[1,2,3].map(i=>`<div class="r" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${LOC[i].n}</b><small>${LOC[i].b}</small><small>Аренда от ${rub(LOC[i].rent)} в день</small></div><button class="btn" data-op="${i}" ${free()<OPEN?'disabled':''}>Открыть</button></div>`))}
 h.push('<h3>Кому верит район</h3>',`<div class="hs">${[['Вы',S.share],['«ГигаФарм»',(100-S.share)*.72],['Другие',(100-S.share)*.28]].map(([a,v],i)=>`<div><span>${a}</span><i><b style="width:${v}%" ${i?'class="m"':''}></b></i><em>${Math.round(v)}%</em></div>`).join('')}</div><p>${S.f.net?'«ГигаФарм» напротив закрылся. Этот район ваш.':'Когда вам поверят 60%, «ГигаФарм» напротив закроется. Одной аптеки для этого мало.'}</p>`)};
-const decPane=h=>{const g=(t,a,k,cost)=>{h.push(`<h3>${t}</h3><div class="dc">${a.map((x,i)=>{const own=!cost(x)||S.bt[k+i];return`<button data-dc="${k}${i}" aria-pressed="${S.dec[k]==i}" ${!own&&free()<cost(x)?'disabled':''}>${k=='hat'?`<svg viewBox="0 -12 120 128">${cat}${x[1]}</svg>`:`<i style="background:light-dark(${x[1]},${x[2]})"></i>`}<b>${x[0]}</b><small>${S.dec[k]==i?'Выбрано':own?'Ваше':rub(cost(x))}</small></button>`}).join('')}</div>`)};
+const decPane=h=>{const g=(t,a,k,cost)=>{h.push(`<h3>${t}</h3><div class="dc">${a.map((x,i)=>{const own=!cost(x)||S.bt[k+i];return`<button data-dc="${k}${i}" aria-pressed="${S.dec[k]==i}" ${!own&&free()<cost(x)?'disabled':''}>${k=='hat'?`<svg viewBox="0 -12 120 128">${cat}${x[1]}</svg>`:`<i style="background:${LD(`light-dark(${x[1]},${x[2]})`)}"></i>`}<b>${x[0]}</b><small>${S.dec[k]==i?'Выбрано':own?'Ваше':rub(cost(x))}</small></button>`}).join('')}</div>`)};
 g('Стены',WALL,'wall',x=>x[5]);g('Полки и прилавок',WOOD,'wood',x=>x[5]);if(S.up.cat)g('Наряд для Аспирина',HAT,'hat',x=>x[2]);
 h.push('<h3>Для уюта</h3>',...Object.entries(ITEM).map(([k,x])=>`<div class="r" style="grid-template-columns:minmax(0,1fr) auto"><b>${x[0]}</b>${S.bt[k]?'<b style="color:var(--ok)">Есть</b>':`<button class="btn" data-it="${k}" ${free()<x[1]?'disabled':''}>${rub(x[1])}</button>`}</div>`))};
 /* кнопки новых разделов; true — нажатие обработано */
@@ -890,7 +908,7 @@ const end2=(t,next)=>{S.f.big=1;S.end='zoya';save();pane();modal(`${pic(`${mini(
 
 /* ---------- Карточка для друзей ---------- */
 const title=()=>{const s=S.st;return S.f.big?['Человек, который победил «ГигаФарм»','И знает всех по имени']:S.net.length>1?['Империя ромашек','Синие вывески нервничают']:S.viol>7?['Гроза собственного журнала','Строгова заходит как домой']:s.sort>24?['Гроза накладных','Ни одна коробка не проскочит']:s.bluff>4?['Детектор ценников','Блефовать бесполезно']:s.mix>5?['Повелитель микстур','Ни капли мимо']:s.night>2?['Ночной дозор','Лампа горит до утра']:regs()>7?['Душа района','Двенадцать друзей и один кот']:S.staff.length>7?['Капитан белых халатов','Все на постах']:s.no>14?['Гроза поддельных рецептов','Без печати не проскочишь']:S.happy>60?['Звезда очереди','Стоят и улыбаются']:['Спасение для медведя','Всё началось с кашля']};
-const wrap=(t,n)=>t.split(' ').reduce((a,w)=>{const l=a.at(-1);if(l&&(l+' '+w).length<=n)a[a.length-1]=l+' '+w;else a.push(w);return a},[]);
+const wrap=(t,n)=>t.split(' ').reduce((a,w)=>{const l=a.slice(-1)[0];if(l&&(l+' '+w).length<=n)a[a.length-1]=l+' '+w;else a.push(w);return a},[]);
 const cardSvg=()=>{const [h,q]=title(),L=wrap(h,15),w=WALL[S.dec.wall],o=WOOD[S.dec.wood],s=S.st,F='font-family="Yeseva One,Georgia,serif"',A='font-family="Rubik,Arial,sans-serif"',st=[[S.happy,'спасённых'],[S.st.sad,'обиженных'],[s.no,'верных отказов'],[s.night,'ночных смен'],[S.staff.length,'людей в команде'],[mine(),pl(mine(),'аптека','аптеки','аптек').replace(/^\d+ /,'')]].filter((x,i)=>i<3||x[0]>(i==5?1:0)).slice(0,4),fs=L.length>3?86:L.length<2?114:104;
 return`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350"><rect width="1080" height="1350" fill="${w[1]}"/><path d="M0 790h1080v560H0z" fill="${o[1]}"/>${Array.from({length:10},(_,i)=>`<path d="M${i*108} 0h108v120a54 40 0 0 1-108 0z" fill="${i%2?'#fff':'#e2412b'}"/>`).join('')}<path d="M0 0h1080v22H0z" fill="#000" opacity=".12"/>
 <text x="540" y="240" text-anchor="middle" ${A} font-size="48" font-weight="700" fill="#2a1410">${esc('Аптека «'+S.name+'»')}, день ${Math.max(1,S.day-(S.ph=='eve'?1:0))}</text>
@@ -942,7 +960,8 @@ banned()&&S.day==S.banF&&(n=>modal(`<h2>Без лекарств Rx</h2><p>До $
 lost.length&&(n=>modal(`<h2>Не всё доехало</h2><p>«Дёшево и сердито» потеряли по дороге по одной упаковке: ${lost.join(', ')}. Деньги, конечно, не вернут.</p><button class="btn" data-a="x">Ну кто бы сомневался</button>`,'',n)),()=>{snd.bell();if(rz&&srt>0)fly(cr(rz).n+gx(': {вернул|вернула} ',cr(rz).g)+pl(srt,'коробку','коробки','коробок'))}])};
 const hud=()=>{$('hday').textContent=D?.night?'Ночь':'День '+S.day;const l=D?D.left+D.q.length+(D.cur?1:0)+D.plan.length:0;$('hleft').textContent=l?'ещё '+pl(l,'гость','гостя','гостей'):'закрываемся';$('money').textContent=short(S.money);
 const v=S.rep/20;$('stars').innerHTML=[0,1,2,3,4].map(i=>`<svg viewBox="0 0 24 24"><defs><linearGradient id="g${i}"><stop offset="${cl(v-i,0,1)}" stop-color="#ffd35c"/><stop offset="${cl(v-i,0,1)}" stop-color="#ffffff" stop-opacity=".25"/></linearGradient></defs><path d="M12 2l3 7 7.500.6-5.700 5 1.800 7.400L12 18l-6.600 4 1.800-7.400-5.700-5L9 9z" fill="url(#g${i})"/></svg>`).join('');$('stars').setAttribute('aria-label','Репутация '+Math.round(S.rep)+' из 100');if(D?.own)boss()};
-const drawBg=()=>{const u=S.up;$('bg').innerHTML=`<rect x="-500" y="-300" width="1400" height="700" style="fill:var(--wall)"/>
+const drawBg=()=>{const u=S.up;const nt=$('scene').classList.contains('night');if(!LDok){paint();for(const[k,v]of[['--card','#2b3a37'],['--ink','#f4efe8'],['--soft','#c0b8ae'],['--line','#445450']])$('scene').style.setProperty(k,nt?v:'')}
+$('bg').innerHTML=LD(`<rect x="-500" y="-300" width="1400" height="700" style="fill:var(--wall)"/>
 <g style="stroke:var(--wall2)" stroke-width="2">${Array.from({length:36},(_,i)=>`<path d="M${-500+i*40} 170v140"/>`).join('')}<path d="M-500 170H900M-500 210H900M-500 250H900"/></g>
 <rect x="-500" y="162" width="1400" height="9" fill="#fff" opacity=".75"/>
 <rect x="18" y="40" width="96" height="112" rx="6" fill="#fff"/><rect x="25" y="47" width="82" height="98" style="fill:light-dark(#bfe6f5,#12303e)"/><path d="M25 118l20-22 16 12 22-28 24 26v39H25z" style="fill:light-dark(#ec9a7f,#1d4e55)"/><path d="M66 47v98M25 92h82" stroke="#fff" stroke-width="5"/>
@@ -950,7 +969,7 @@ ${[0,1,2].map(i=>`<rect x="150" y="${70+i*40}" width="236" height="7" style="fil
 ${u.sign?'<rect x="150" y="8" width="236" height="26" rx="6" fill="#e2412b"/><text x="268" y="27" text-anchor="middle" font-family="\'Yeseva One\',serif" font-size="17" fill="#fff">Здоровья вам!</text>':''}
 ${items()}
 ${u.plant?'<path d="M30 262h44l-6 44H36z" fill="#e2412b"/><path d="M52 262c-24-14-34-46-26-66 14 10 24 28 26 48 0-34 6-58 22-70 8 26-2 60-18 76 8-16 22-28 38-28-2 20-18 36-42 40z" fill="#2f8f5d"/>':''}
-${u.coffee?'<g transform="translate(336 196)"><rect width="46" height="64" rx="5" fill="#33302f"/><rect x="6" y="8" width="34" height="12" rx="2" fill="#ffd35c"/><path d="M15 38h16v14a5 5 0 0 1-5 5h-6a5 5 0 0 1-5-5z" fill="#fff"/><path d="M20 30q4-5 0-9M27 30q4-5 0-9" stroke="#fff" stroke-width="2" fill="none"/></g>':''}`;
+${u.coffee?'<g transform="translate(336 196)"><rect width="46" height="64" rx="5" fill="#33302f"/><rect x="6" y="8" width="34" height="12" rx="2" fill="#ffd35c"/><path d="M15 38h16v14a5 5 0 0 1-5 5h-6a5 5 0 0 1-5-5z" fill="#fff"/><path d="M20 30q4-5 0-9M27 30q4-5 0-9" stroke="#fff" stroke-width="2" fill="none"/></g>':''}`,nt||isDark());
 $('pet').toggleAttribute('hidden',!u.cat)};
 const show=(mood='ok')=>{const c=D.cur,st=c?.story;$('cust').innerHTML=c?man(c.w,mood,c.sym):'';$('bubble').hidden=!c||!!st;if(c&&!st){$('say').textContent=c.re||c.say;const i=loyI(c);$('cn').innerHTML=i<0?'':`<b>${NAME[i]}</b>${hearts(S.loy[i])}`;if(c.nm)$('cn').innerHTML=`<b>${c.nm}</b>`}$('pat').hidden=!!(S.calm||c?.re||D.tut);
 $('talk').hidden=!st;$('boss').hidden=!D.own||!!st;$('game').classList.toggle('tk',!!st||!!D.own);$('game').classList.toggle('lb',!!st?.lab||!!st?.sort);$('acts').hidden=$('shelfw').hidden=!!st||!!D.own;$('extra').hidden=!c?.ask;$('shelf').hidden=!!c?.ask;$('deny').hidden=!!c?.ask||!!D.tut;$('give').textContent=c?.ask?'Ничего не советовать':'Отдать';if(st&&!c.said)(st.lab?lab:st.sort?sortDraw:talk)();
@@ -1064,11 +1083,11 @@ pane();if(fresh1)$('evs').scrollTop=0;
 if(it||fresh1||S.pend||S.f.fin||notes.length||!S.f.team||won()||clueDue())chain([it,...notes.splice(0).map(([h,t])=>n=>modal(`<h2>${h}</h2><p>${t}</p><button class="btn" data-a="x">Понятно</button>`,'',n)),S.pend&&(n=>bill(n)),n=>{if(S.money<0&&S.neg>1)return over('Аптека закрылась','Второй вечер подряд касса в минусе.');if(S.money<0&&S.neg)return modal(`<h2>Касса в минусе</h2><p>Если завтра вечером денег снова не хватит, аптеку придётся закрыть. Можно взять кредит во вкладке «Деньги» или распродать склад.</p><button class="btn" data-a="x">Справлюсь</button>`,'',n);n()},n=>{if(S.f.week){delete S.f.week;mark();save()}n()},n=>{if(!S.f.fin)return n();delete S.f.fin;finale('own',n)},n=>clueStep(n),n=>won()?finaleBig(n):n(),n=>{if((S.day-1)%7||S.day>30||S.f.cd==S.day||!fresh1)return n();S.f.cd=S.day;save();card(n)},n=>{if(S.f.team||S.day<4)return n();S.f.team=1;recruit();save();modal(`<h2>Теперь вы владелец</h2><p>Одному за всем не успеть. Во вкладке «Команда» можно нанять людей: у каждого свой характер, сильные и слабые стороны.</p><p>Вы решаете, кто где работает, даёте указания, а по вечерам говорите с людьми и помогаете советом. С человеком на кассе можно не вставать за прилавок, а управлять днём: под вашим присмотром команда обслуживает на треть больше людей и реже ошибается.</p><p>Цель — выручка миллион за месяц. Тогда откроется вторая аптека.</p><button class="btn" data-a="x">К команде</button>`,'',()=>{tab='team';pane();$('evs').scrollTop=0;n()})}])};
 const pane=()=>{$('sum').hidden=tab!='sum';$('pane').hidden=tab=='sum';const nx=RANK.find(r=>r[0]>S.happy),L=have(S.day),h=[];
 for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.t==tab);
-const er=helper()?S.log.filter(x=>x.k=='rx'&&x.bad&&!x.fx&&(x.bad!='doc'||helper().acc>=4.5)).length:0;$('tabs').querySelector('[data-t=log]').innerHTML='Журнал'+(er?` <mark>${er}</mark>`:'');
+const fk=S.log.filter(x=>x.k=='fake').length,er=fk+(helper()?S.log.filter(x=>x.k=='rx'&&x.bad&&!x.fx&&(x.bad!='doc'||helper().acc>=4.5)).length:0);$('tabs').querySelector('[data-t=log]').innerHTML='Журнал'+(er?` <mark>${er}</mark>`:'');
 if(S.step<4){const n=S.pre?0:due(),l=S.due-S.day+1;$('dues').hidden=false;$('dues').innerHTML=`<div><span>Платёж ${S.step+1} из 4${S.pre?' уже закрыт':''}<small>${l<=1?'завтра вечером':'через '+pl(l,'день','дня','дней')}${S.wk?`, плюс налог около ${rub(S.wk*.05)}`:''}</small></span><b>${rub(n)}</b></div><i><b style="width:${S.pre?100:cl(free()/n*100,0,100)}%"></b></i>`}else $('dues').hidden=true;
 const two=S.br.length>1,mr=monthR();$('goal').hidden=!S.staff.length&&S.step<4&&!S.f.goal;$('tz').innerHTML=`<div><b>Тайна тёти Зои</b><small>${clueN()?`Найдено ${clueN()} из 8`:'Пока тихо'}</small></div><button class="btn alt" id="tzb" ${clueN()?'':'disabled'}>Вспомнить</button>`;
 $('goal').innerHTML=S.f.goal&&!S.f.big?`<div><span>Тайная цель<small>Аптек у «ГигаФарма»: ${S.gg.length}</small></span><b>${pl(mine(),'аптека','аптеки','аптек')}</b></div><i><b style="width:${cl(mine()/(S.gg.length+1)*100,0,100)}%"></b></i>`:two?`<div><span>Доля района<small>${S.f.net?'«ГигаФарм» закрылся, район ваш':'На 60% «ГигаФарм» напротив закроется'}</small></span><b>${Math.round(S.share)}%</b></div><i><b style="width:${S.share}%"></b></i>`:`<div><span>Выручка за 30 дней<small>${S.f.mil?'Миллион есть! Вторая аптека ждёт в «Развитии»':mr<PH&&!S.f.ph?'500 000 ₽ откроют фармацевтов и провизоров':mr<RAZ&&!S.f.raz?'700 000 ₽ откроют разбор товара':'Миллион откроет вторую аптеку'}</small></span><b>${rub(mr)}</b></div><i class="tk2"><b style="width:${cl(mr/MIL*100,0,100)}%"></b></i>`;
-const nt=nightOk()&&goods().reduce((a,p)=>a+fresh(p.id),0)>8;$('nightc').hidden=!nt;
+const nt=nightOk()&&goods().reduce((a,p)=>a+fresh(p.id),0)>8;$('nightc').hidden=!nt;const wf=S.log.filter(x=>x.k=='fake').length;$('warn').hidden=!wf;$('warn').innerHTML=wf?`<div><b>На полке чужие названия: ${wf}</b><small>Снимите их, пока не пришла Строгова</small></div><button class="btn" id="warnb">В журнал</button>`:'';
 const os=ordSum();$('ecash').innerHTML=`${rub(S.money-os)}<small>${os?'заказ '+rub(os):'в кассе'}</small>`;const ks=at(0,'kas').length;$('ebar').classList.toggle('multi',!!ks);$('own').hidden=$('week').hidden=!ks;$('next').classList.toggle('alt',!!ks);$('next').textContent=ks?'За прилавок':'Открыть день '+S.day;$('own').textContent='Управлять днём';if(ks)$('ecash').querySelector('small').textContent+=', впереди день '+S.day;
 if(tab=='stock'){const hot=NEWS[S.news].s,exp=L.reduce((a,p)=>a+old(p.id),0);
 h.push(`<div class="seg" role="group" aria-label="Поставщик">${SUP.map((s,i)=>`<button data-s="${i}" aria-pressed="${S.sup==i}">${s.n}</button>`).join('')}</div><p>${SUP[S.sup].b}</p>`);
@@ -1079,10 +1098,10 @@ if(ext)h.push('<p>То, что можно посоветовать к лекар
 h.push('<div class="two"><button class="btn alt" data-fill="'+(ext?2:4)+'">Дополнить до '+(ext?2:4)+'</button><button class="btn alt" data-fill="99">До полного</button></div>');
 h.push(...(ext?haveE(S.day):L).sort((a,b)=>(b.d==S.day)-(a.d==S.day)).map(p=>{const o=S.ord[p.id]||0,x=old(p.id),lo=(S.lot[p.id]||[]).filter(l=>l.e>=S.day).sort((a,b)=>a.e-b.e)[0],soon=lo&&lo.e-S.day<2;
 return`<div class="r s">${pack(p)}<div><b>${p.n}</b><small>${p.l}${p.t?', '+p.t:''}</small></div><div class="more"><small>Закупка ${buyP(p)} ₽, продаём за ${price(p)} ₽</small><small>${p.e?'':lo?`<span ${soon?'class="w"':''}>${lo.n} шт. до ${date(lo.e)}</span>`:'на полке пусто'}${o&&!p.e?`, новые до ${date(S.day+life(p)-1)}`:''}</small>${p.d==S.day&&p.d>1?'<mark>новинка</mark> ':''}${p.e&&p.ok.some(k=>hot.includes(k))||hot.includes(p.s)?'<mark>будет спрос</mark> ':''}${x?`<mark class="x">просрочено ${x}</mark>`:''}</div><div class="st"><button data-m="${p.id}" aria-label="Убрать из заказа ${p.n}" ${o?'':'disabled'}>−</button><output>${all(p.id)+o}/${cap()}</output><button data-b="${p.id}" aria-label="Заказать ${p.n}" ${free()<buyP(p)||all(p.id)+o>=cap()?'disabled':''}>+</button></div></div>`}))}
-if(tab=='log'){h.push(`<p>Строгова смотрит последние ${WIN} дней. Предупреждений: <b>${S.warn} из 3</b>, после третьего три дня без лекарств Rx. ${helper()?gx('{отметил|отметила}',cr(helper()).g).replace(/^/,cr(helper()).n+' ')+' рецепты, где видит ошибку.':'Перечитайте рецепты: ошибку можно исправить, пока её не нашли.'}</p>`);
-h.push(...S.log.slice().reverse().map((x,i)=>{const p=by[x.p],k=S.log.length-1-i;return`<div class="r">${pack(p)}<div><b>${x.k=='rx'?p.n:x.k=='norx'?p.n+' без рецепта':x.k=='fake'?'Чужое название на коробке':x.k=='old'?'Продана просрочка':'Товар без документов'}</b><small>${date(x.d)}${x.who?', '+esc(x.who):''}${x.e>=0?', '+gx('{отпустил|отпустила} ',CREW[x.e].g)+CREW[x.e].n:''}</small>${x.k!='rx'?'<mark class="x">нарушение</mark>':x.fx?'<mark>переоформлен</mark>':helper()&&x.bad&&(x.bad!='doc'||helper().acc>=4.5)?`<mark class="x">${cr(helper()).n}: ошибка</mark>`:''}</div>${x.k=='rx'?`<button class="btn alt" data-j="${k}">Открыть</button>`:'<span></span>'}</div>`}));
-if(S.act)h.push(`<h3>Проверка ${date(S.act.d)}</h3>`,lines(S.act.L,'Заплачено')+`<b>${rub(S.act.sum)}</b></span></span>`);
-if(!S.log.length)h.splice(1,0,'<div class="emp">Журнал пуст. Сюда попадают все рецепты, по которым вы продали лекарства.</div>')}
+if(tab=='log'){h.push(`<p>Строгова смотрит последние ${WIN} дней. Предупреждений: <b>${S.warn} из 3</b>, после третьего три дня без лекарств Rx. ${helper()?gx('{отметил|отметила}',cr(helper()).g).replace(/^/,cr(helper()).n+' ')+' рецепты, где видит ошибку.':'Перечитайте рецепты: ошибку можно исправить, пока её не нашли. Товар с чужим названием можно снять с полки.'}</p>`);
+h.push(...S.log.slice().reverse().map((x,i)=>{const p=by[x.p],k=S.log.length-1-i;return`<div class="r">${pack(p)}<div><b>${x.k=='rx'?p.n:x.k=='norx'?p.n+' без рецепта':x.k=='fake'?'Чужое название на коробке':x.k=='old'?'Продана просрочка':'Товар без документов'}</b><small>${x.k=='fake'?`«${esc(x.who)}» вместо «${p.n}», `:''}${date(x.d)}${x.k=='fake'?(x.no?', пропустила команда':''):x.who?', '+esc(x.who):''}${x.e>=0?', '+gx('{отпустил|отпустила} ',CREW[x.e].g)+CREW[x.e].n:''}</small>${x.k!='rx'?'<mark class="x">нарушение</mark>':x.fx?'<mark>переоформлен</mark>':helper()&&x.bad&&(x.bad!='doc'||helper().acc>=4.5)?`<mark class="x">${cr(helper()).n}: ошибка</mark>`:''}</div>${x.k=='rx'?`<button class="btn alt" data-j="${k}">Открыть</button>`:x.k=='fake'?`<button class="btn alt" data-fk="${k}">Снять с полки</button>`:'<span></span>'}</div>`}));
+if(S.act)h.push(`<h3>Проверка ${date(S.act.d)}</h3>`,lines(S.act.L,(w=>{const a=S.act.L.reduce((t,x)=>t+x.n,0),d=S.act.sum-a;return d>0?`<small>Нарушения: ${rub(a)}</small><small>Спор проигран: +${rub(d)}</small>Заплачено`:d<0?`<small>Нарушения: ${rub(a)}</small><small>Штраф снижен: ${rub(d)}</small>Заплачено`:'Заплачено'})())+`<b>${rub(S.act.sum)}</b></span></span>`);
+if(!S.log.length)h.splice(1,0,`<div class="emp">${S.act&&S.act.d==S.day-1?'Строгова забрала записи, журнал начат заново.':'Журнал пуст.'} Сюда попадают рецепты, по которым вы продали лекарства, и товар с ошибками.</div>`)}
 if(tab=='cash'){const mx=Math.max(1,...S.hist.map(x=>Math.abs(x.v)));
 h.push('<h3>Цены</h3>',...MARK.map((m,i)=>`<button class="op" data-c="${i}" aria-pressed="${S.mark==i}"><span><b>${m.n}</b><small>${m.b}</small></span></button>`));
 h.push('<h3>Кредит</h3>',S.loan.left>0?`<div class="emp">Осталось вернуть ${rub(S.loan.left)}, каждый вечер по ${rub(S.loan.pay)}.</div>`:`<div class="r" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${rub(loan())}</b><small>Вернуть ${rub(loan()*1.25)} за 10 дней</small></div><button class="btn" data-l="1">Взять</button></div>`);
@@ -1095,7 +1114,7 @@ if(tab=='up'&&dev=='upg')h.push(`<p>Сейчас вы — <b>${rank()}</b>.${nx?
 $('pane').innerHTML=h.join('')};
 $('tabs').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;pane();$('evs').scrollTop=0}};
 $('pane').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,add=(i,n)=>{S.ord[i]=(S.ord[i]||0)+n};
-if(d.j)return jr(+d.j);if(d.x)return showErr(S.act.L[+d.x]);if(d.k){sub=d.k;return pane()}if(d.cl)return friend(+d.cl);if(teamClick(d))return;
+if(d.j)return jr(+d.j);if(d.fk)return pull(+d.fk);if(d.x)return showErr(S.act.L[+d.x]);if(d.k){sub=d.k;return pane()}if(d.cl)return friend(+d.cl);if(teamClick(d))return;
 if(d.b)add(d.b,1);if(d.m)add(d.m,-1);if(d.w)for(const p of P)dump(p.id);
 if(d.s){S.sup=+d.s;while(free()<0&&ordSum()>0){const p=goods().filter(p=>S.ord[p.id]>0).pop();add(p.id,-1)}}
 if(d.fill)fillTo(+d.fill,sub=='ext'?haveE(S.day):have(S.day));
@@ -1104,6 +1123,10 @@ if(d.l){lend();S.neg=0;snd.cash()}
 if(d.c)S.mark=+d.c;snd.tap();save();pane();
 for(const k of['b','m','c','s'])if(d[k])$('pane').querySelector(`[data-${k}="${d[k]}"]:not([disabled])`)?.focus({preventScroll:true})};
 const qt=t=>`«${t.replace(/\.$/,'')}»${/\.$/.test(t)?'.':''}`;
+const pull=k=>{const x=S.log[k],p=by[x.p];let n=Math.min(all(x.p),x.till||1);const left=n;
+if(!n&&free()<350)return modal('<h2>Не хватает денег</h2><p>Товар уже продан, а извинения перед покупателями стоят 350 ₽.</p><button class="btn" data-a="x">Понятно</button>');
+if(!n)S.money-=350;const L=S.lot[x.p].sort((a,b)=>b.e-a.e);for(const l of L){const c=Math.min(l.n,n);l.n-=c;n-=c}S.lot[x.p]=L.filter(l=>l.n>0);S.log.splice(k,1);save();pane();
+modal(`<h2>Нарушения больше нет</h2><p>${left?`Сняли с полки ${pl(left,'упаковку','упаковки','упаковок')} «${esc(x.who)}». Не забудьте заказать настоящий «${p.n}».`:'Всё уже продали, поэтому пришлось извиниться перед покупателями: −350 ₽.'}</p><button class="btn" data-a="x">Хорошо</button>`)};
 const friend=i=>{const a=S.f['sa'+i],b=S.f['sb'+i];modal(`<div class="eh">${man(LOOK[i],S.loy[i]>=1?'happy':'ok','')}<div><h2>${NAME[i]}</h2>${hearts(S.loy[i])}</div></div>${a?`<p>${qt(PS[i][0])}</p><p>Вы решили: ${PS[i][a][0].toLowerCase()}.</p>${b?`<p>${qt(PS[i][2+a])}</p>`:'<p class="sm">Продолжение через несколько дней.</p>'}`:`<p>${S.loy[i]>=3?'Кажется, хочет чем-то поделиться. Ждите в гости.':'Пока вы мало знакомы. С трёх сердечек начнётся личная история.'}</p>`}<button class="btn" data-a="x">Закрыть</button>`)};
 const jr=k=>{const x=S.log[k];paper(x,`<p>Отпущено <b>${date(x.d)}</b>.</p>${x.fx?'':`<button class="btn" data-a="fix" ${free()<350?'disabled':''}>Переоформить у врача, 350 ₽</button>`}<button class="btn alt" data-a="x">Закрыть</button>`,null,{fix(){const was=x.bad;S.money-=350;x.fx=1;x.bad='';if(was=='date')x.till=x.d+7;if(was=='doc')x.doc=pick(DOC);save();pane();modal(`<h2>${was?'Ошибка исправлена':'Рецепт был в порядке'}</h2><p>${was?'Врач выписал новый бланк. Строгова ничего не заметит.':'Врач пожал плечами: исправлять нечего. Деньги за приём не возвращают.'}</p><button class="btn" data-a="x">Хорошо</button>`)}})};
 const go=own=>{if(!own&&have(S.day).every(p=>!fresh(p.id)&&!S.ord[p.id])&&S.money>=50){tab='stock';sub='med';pane();return modal('<h2>Полки пустые</h2><p>Закажите хотя бы пару лекарств, иначе продавать будет нечего.</p><button class="btn" data-a="x">К складу</button>')}
@@ -1112,10 +1135,22 @@ const B=mix(unpack(list)),bad=B.filter(b=>b.bad),good=B.filter(b=>!b.bad),look=o
 for(const b of B)if(!look.includes(b))put(b.p,b.n,b.be);S.box=look;
 S.money-=sum;S.paid=sum;S.ord={};S.sale=0;startDay(W?[]:lost,own)};
 $('pane').addEventListener('click',e=>{const g=e.target.closest('[data-loc]');if(g)teamOf(+g.dataset.loc)});$('pane').addEventListener('keydown',e=>{const g=e.target.closest('[data-loc]');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();teamOf(+g.dataset.loc)}});
-$('tz').onclick=e=>{if(e.target.closest('button')&&clueN())album()};$('cardb').onclick=()=>card();
+$('tz').onclick=e=>{if(e.target.closest('button')&&clueN())album()};$('cardb').onclick=()=>card();$('warn').onclick=e=>{if(e.target.closest('button')){tab='log';pane();$('evs').scrollTop=0}};
 $('next').onclick=()=>go(0);$('own').onclick=()=>go(1);$('nightb').onclick=startNight;
 $('week').onclick=()=>{if(!at(0,'skl').length)return modal('<h2>Кому следить за складом?</h2><p>Чтобы прожить неделю без вас, нужен хотя бы один человек на посту «Склад»: он будет заказывать товар и списывать просрочку.</p><button class="btn" data-a="x">Понятно</button>');W={left:7,days:0,rev:0,v:0};go(1)};
 
+/* ---------- Перенос прогресса ---------- */
+const b64=u=>{let t='';for(let i=0;i<u.length;i+=4096)t+=String.fromCharCode(...u.subarray(i,i+4096));return btoa(t)},un64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),
+pipe=async(u,z)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(z)).arrayBuffer());
+const pack2=async()=>{const u=new TextEncoder().encode(JSON.stringify({...S,ck:''}));try{return'APT1:'+b64(await pipe(u,new CompressionStream('deflate-raw')))}catch{return'APT0:'+b64(u)}};
+const unpack2=async t=>{const j=t.indexOf('{');if(j>=0&&t.includes('"money"'))return clean(JSON.parse(t.slice(j,t.lastIndexOf('}')+1)));const m=t.replace(/\s+/g,'').match(/APT([01]):([A-Za-z0-9+\/=]+)/);if(!m)return null;let u=un64(m[2]);if(m[1]=='1')u=await pipe(u,new DecompressionStream('deflate-raw'));return clean(JSON.parse(new TextDecoder().decode(u)))};
+const move=()=>{let code='',sure=0;const own=!!(S&&S.t);modal(`<h2>Перенести прогресс</h2>${own?`<p>Скопируйте код и вставьте его в игре на другом телефоне или в приложении.</p><button class="btn" data-a="cp" id="mvc" disabled>Скопировать код</button><h3>Уже есть код?</h3>`:'<p>Скопируйте код в игре на старом устройстве: он там же, на стартовом экране. И вставьте сюда.</p>'}<textarea id="mvt" rows="3" aria-label="Код прогресса" placeholder="APT1:…" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><button class="btn alt" data-a="ld">Загрузить прогресс</button><p class="sm" id="mvm" role="status"></p><button class="btn alt" data-a="x">Закрыть</button>`,'',null,{
+async cp(){try{await navigator.clipboard.writeText(code);$('mvm').textContent='Код скопирован.'}catch{$('mvt').value=code;$('mvt').select();$('mvm').textContent='Код в поле выше. Выделите и скопируйте его.'}},
+async ld(){const m=$('mvm'),t=$('mvt').value;if(!t.trim()){m.textContent='Сначала вставьте код.';return}let k=null;try{k=await unpack2(t)}catch{}if(!k||!k.t){m.textContent='Код не подходит. Скопируйте его целиком, от APT до конца.';return}
+if(own&&!sure){sure=1;m.textContent=`В коде день ${k.day}, аптека «${k.name}». Текущая игра сотрётся. Нажмите ещё раз, чтобы загрузить.`;return}
+started=true;S=k;save();showTitle();modal(`<h2>Прогресс загружен</h2><p>Аптека «${esc(S.name)}», день ${S.day}.</p><button class="btn" data-a="x">Отлично</button>`)}});
+if(own)pack2().then(c=>{code=c;if($('mvc'))$('mvc').disabled=false})};
+$('mv').onclick=move;
 /* ---------- Начало ---------- */
 const newGame=(name,calm)=>{const m=S?.mute||false;S=blank();S.name=name;S.calm=calm;S.mute=m;for(const p of [...P,...E])S.lot[p.id]=p.d==1&&!p.e?[{n:4,e:p.L}]:[];for(const u of UPS)S.up[u.id]=0;tab='stock';W=null;notes.length=0;paint();startTut()};
 const sign=()=>{$('tsign').textContent='Аптека «'+(($('pname').value.trim())||'Ромашка')+'»';$('tsign').setAttribute('font-size',$('pname').value.length>11?18:23)};
